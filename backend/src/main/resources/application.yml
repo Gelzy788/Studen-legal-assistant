@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: pravilo
+  datasource:
+    # Хост и порт по умолчанию — сервис db из docker-compose.yml
+    url: jdbc:postgresql://${POSTGRES_HOST:db}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  sql:
+    init:
+      mode: always   # при старте выполняет schema.sql
+
+# Настройки LLM. Пока не используются — заведены заранее.
+llm:
+  base-url: ${LLM_BASE_URL:}
+  model: ${LLM_MODEL:}
+  api-key: ${LLM_API_KEY:}
