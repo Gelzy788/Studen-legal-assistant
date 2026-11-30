@@ -3,19 +3,14 @@ import { QuestionForm } from './components/QuestionForm.jsx'
 import { AnswerCard } from './components/AnswerCard.jsx'
 import { HistoryView } from './components/HistoryView.jsx'
 import { getClientId } from './api/clientIdentity.js'
+import { askQuestion } from './api/askApi.js'
 import './App.css'
-
-const SERVICE_UNAVAILABLE = 'Сервис ответов пока недоступен. Попробуйте позже.'
-
-async function unavailableQuestionHandler() {
-  throw new Error(SERVICE_UNAVAILABLE)
-}
 
 function currentScreen() {
   return window.location.hash === '#history' ? 'history' : 'question'
 }
 
-export default function App({ onSubmitQuestion = unavailableQuestionHandler } = {}) {
+export default function App({ onSubmitQuestion = askQuestion } = {}) {
   const [answer, setAnswer] = useState(null)
   const [screen, setScreen] = useState(currentScreen)
   const [clientIdentityAvailable] = useState(() => Boolean(getClientId()))

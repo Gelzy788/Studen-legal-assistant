@@ -260,13 +260,19 @@ describe('приложение без API ответов', () => {
       .toHaveAttribute('href', 'https://example.org/test-document')
   })
 
-  it('сообщает о недоступности сервиса и сохраняет корректный вопрос', async () => {
+  it('по умолчанию шлёт вопрос в /api/ask и показывает ошибку 503, сохраняя вопрос', async () => {
     const user = userEvent.setup()
+    const fetchMock = vi.fn().mockResolvedValue(new Response(
+      JSON.stringify({ status: 503, code: 'LLM_UNAVAILABLE', detail: 'Сервис временно недоступен' }),
+      { status: 503, headers: { 'Content-Type': 'application/problem+json' } },
+    ))
+    vi.stubGlobal('fetch', fetchMock)
     render(<App />)
     const field = screen.getByRole('textbox', { name: 'Вопрос' })
     await user.type(field, 'Сколько раз можно пересдавать экзамен?')
     await user.click(screen.getByRole('button', { name: 'Получить ответ' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Сервис ответов пока недоступен. Попробуйте позже.')
     expect(field).toHaveValue('Сколько раз можно пересдавать экзамен?')
+    expect(fetchMock).toHaveBeenCalledWith('/api/ask', expect.objectContaining({ method: 'POST' }))
   })
 })
