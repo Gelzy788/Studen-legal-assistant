@@ -1,5 +1,6 @@
 ---
 id: fed-12
+university: ALL
 topic: "Государственная социальная стипендия: категории"
 section: стипендии
 source_id: FED-01

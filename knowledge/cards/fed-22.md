@@ -1,5 +1,6 @@
 ---
 id: fed-22
+university: ALL
 topic: "Общежитие: снижение платы и освобождение"
 section: общежитие
 source_id: FED-01

@@ -1,5 +1,6 @@
 ---
 id: fed-10
+university: ALL
 topic: Восстановление после отчисления по инициативе вуза
 section: отчисление
 source_id: FED-01

@@ -1,5 +1,6 @@
 ---
 id: mai-07
+university: MAI
 topic: Кому общежитие МАИ предоставляется в первую очередь
 section: общежитие
 source_id: MAI-07

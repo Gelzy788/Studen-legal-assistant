@@ -1,5 +1,6 @@
 ---
 id: fed-11
+university: ALL
 topic: Государственная академическая стипендия
 section: стипендии
 source_id: FED-03

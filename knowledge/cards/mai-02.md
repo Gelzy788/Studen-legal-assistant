@@ -1,5 +1,6 @@
 ---
 id: mai-02
+university: MAI
 topic: Вторая пересдача в МАИ — комиссией
 section: пересдачи
 source_id: MAI-01

@@ -30,15 +30,20 @@ public class CardSearchService {
      *
      * Если в вопросе одни стоп-слова («а что если»), запрос получается пустым:
      * numnode(...) = 0, и WHERE отсекает всё — ответ пустой, без ошибки.
+     *
+     * Вуз: только федеральные нормы (ALL) и карточки выбранного вуза.
+     * :university передаётся параметром, не склейкой строк. Если вуз не выбран (null),
+     * условие c.university = NULL не выполняется ни для одной строки — остаются только ALL.
      */
     private static final String SEARCH_SQL = """
             WITH q AS (
                 SELECT CAST(replace(plainto_tsquery('russian', :question)::text, '&', '|')
                             AS tsquery) AS query
             )
-            SELECT c.id, c.point, round(ts_rank(c.search_vector, q.query)::numeric, 4) AS rank
+            SELECT c.id, c.university, c.point, round(ts_rank(c.search_vector, q.query)::numeric, 4) AS rank
             FROM legal_card c, q
             WHERE numnode(q.query) > 0
+              AND (c.university = 'ALL' OR c.university = :university)
               AND c.search_vector @@ q.query
               AND ts_rank(c.search_vector, q.query) >= :minRank
             ORDER BY rank DESC, c.id
@@ -53,13 +58,17 @@ public class CardSearchService {
         this.minRank = minRank;
     }
 
-    /** До трёх карточек с наибольшим рангом; пустой вопрос — пустой список. */
-    public List<CardHit> search(String question) {
+    /**
+     * До трёх карточек с наибольшим рангом среди федеральных норм и карточек вуза university.
+     * university = null (вуз не выбран) — только федеральные нормы. Пустой вопрос — пустой список.
+     */
+    public List<CardHit> search(String question, String university) {
         if (question == null || question.isBlank()) {
             return List.of();
         }
         return jdbcClient.sql(SEARCH_SQL)
                 .param("question", question)
+                .param("university", university)
                 .param("minRank", minRank)
                 .param("limit", MAX_RESULTS)
                 .query(CardHit.class)

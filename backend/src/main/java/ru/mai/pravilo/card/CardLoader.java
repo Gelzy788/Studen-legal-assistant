@@ -7,6 +7,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import ru.mai.pravilo.university.UniversityDirectory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -17,7 +18,8 @@ import java.util.stream.Stream;
 
 /**
  * При старте backend читает все *.md из app.cards-dir и записывает карточки в legal_card.
- * Непроверенные карточки (checked_at = «нужно проверить») не загружает.
+ * Не загружает непроверенные карточки (checked_at = «нужно проверить») и карточки
+ * без university или с кодом, которого нет в справочнике вузов (и это не ALL).
  */
 @Component
 public class CardLoader implements ApplicationRunner {
@@ -27,12 +29,13 @@ public class CardLoader implements ApplicationRunner {
 
     private static final String UPSERT_SQL = """
             INSERT INTO legal_card
-                (id, topic, source_id, document, point, url, edition, checked_at,
+                (id, university, topic, source_id, document, point, url, edition, checked_at,
                  keywords, contacts, quote, summary)
             VALUES
-                (:id, :topic, :sourceId, :document, :point, :url, :edition, :checkedAt,
+                (:id, :university, :topic, :sourceId, :document, :point, :url, :edition, :checkedAt,
                  :keywords, :contacts, :quote, :summary)
             ON CONFLICT (id) DO UPDATE SET
+                university = EXCLUDED.university,
                 topic = EXCLUDED.topic,
                 source_id = EXCLUDED.source_id,
                 document = EXCLUDED.document,
@@ -48,11 +51,14 @@ public class CardLoader implements ApplicationRunner {
 
     private final JdbcClient jdbcClient;
     private final Path cardsDir;
+    private final UniversityDirectory universities;
     private final CardParser parser = new CardParser();
 
-    public CardLoader(JdbcClient jdbcClient, @Value("${app.cards-dir}") String cardsDir) {
+    public CardLoader(JdbcClient jdbcClient, @Value("${app.cards-dir}") String cardsDir,
+                      UniversityDirectory universities) {
         this.jdbcClient = jdbcClient;
         this.cardsDir = Path.of(cardsDir);
+        this.universities = universities;
     }
 
     @Override
@@ -94,14 +100,32 @@ public class CardLoader implements ApplicationRunner {
             log.warn("Пропущена {}: нет id или раздела «## Цитата»", file.getFileName());
             return false;
         }
+        if (card.university() == null) {
+            log.warn("Пропущена {}: нет поля university (код вуза или ALL)", card.id());
+            deleteFromDb(card.id());
+            return false;
+        }
+        if (!universities.isAllowedCardCode(card.university())) {
+            log.warn("Пропущена {}: university = «{}» нет в справочнике app.universities и это не ALL",
+                    card.id(), card.university());
+            deleteFromDb(card.id());
+            return false;
+        }
         if (card.checkedAt() == null || card.checkedAt().equalsIgnoreCase(NOT_CHECKED)) {
             log.info("Пропущена {}: checked_at = «{}», цитата не сверена", card.id(), card.checkedAt());
-            // Если раньше карточка была проверенной и уже лежит в БД — убираем её.
-            jdbcClient.sql("DELETE FROM legal_card WHERE id = ?").param(card.id()).update();
+            deleteFromDb(card.id());
             return false;
         }
 
         jdbcClient.sql(UPSERT_SQL).paramSource(card).update();
         return true;
+    }
+
+    /**
+     * Если раньше карточка загружалась и уже лежит в БД — убираем её.
+     * Иначе старая строка осталась бы в поиске (например, с university = ALL по умолчанию).
+     */
+    private void deleteFromDb(String id) {
+        jdbcClient.sql("DELETE FROM legal_card WHERE id = ?").param(id).update();
     }
 }

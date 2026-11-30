@@ -1,5 +1,6 @@
 ---
 id: fed-19
+university: ALL
 topic: "Общежитие: порядок и первоочередность"
 section: общежитие
 source_id: FED-01

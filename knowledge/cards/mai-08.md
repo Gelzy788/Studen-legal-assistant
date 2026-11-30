@@ -1,5 +1,6 @@
 ---
 id: mai-08
+university: MAI
 topic: Куда подавать заявление на общежитие МАИ
 section: общежитие
 source_id: MAI-07

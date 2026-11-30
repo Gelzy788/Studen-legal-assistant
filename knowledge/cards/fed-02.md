@@ -1,5 +1,6 @@
 ---
 id: fed-02
+university: ALL
 topic: Промежуточная аттестация
 section: пересдачи
 source_id: FED-01

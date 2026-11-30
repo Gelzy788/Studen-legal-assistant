@@ -1,5 +1,6 @@
 ---
 id: fed-20
+university: ALL
 topic: "Общежитие: плата за наём и коммунальные услуги"
 section: общежитие
 source_id: FED-01

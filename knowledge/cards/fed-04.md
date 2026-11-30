@@ -1,5 +1,6 @@
 ---
 id: fed-04
+university: ALL
 topic: Пересдача с комиссией
 section: пересдачи
 source_id: FED-01

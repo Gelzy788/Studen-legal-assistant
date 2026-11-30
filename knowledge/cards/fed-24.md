@@ -1,5 +1,6 @@
 ---
 id: fed-24
+university: ALL
 topic: Комиссия по урегулированию споров
 section: защита прав
 source_id: FED-01

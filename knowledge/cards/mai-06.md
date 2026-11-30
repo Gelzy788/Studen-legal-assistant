@@ -1,5 +1,6 @@
 ---
 id: mai-06
+university: MAI
 topic: Когда в МАИ прекращают платить академическую стипендию
 section: стипендии
 source_id: MAI-05

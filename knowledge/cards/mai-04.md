@@ -1,5 +1,6 @@
 ---
 id: mai-04
+university: MAI
 topic: Отчисление за неликвидированную задолженность в МАИ
 section: отчисление
 source_id: MAI-01

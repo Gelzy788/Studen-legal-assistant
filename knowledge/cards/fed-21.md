@@ -1,5 +1,6 @@
 ---
 id: fed-21
+university: ALL
 topic: "Общежитие: размер платы за наём"
 section: общежитие
 source_id: FED-01

@@ -11,7 +11,7 @@ import java.util.List;
 public class CardRepository {
 
     private static final String SELECT_BY_IDS_SQL = """
-            SELECT id, topic, source_id, document, point, url, edition, checked_at,
+            SELECT id, university, topic, source_id, document, point, url, edition, checked_at,
                    keywords, contacts, quote, summary
             FROM legal_card
             WHERE id IN (:ids)

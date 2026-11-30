@@ -1,5 +1,6 @@
 ---
 id: fed-23
+university: ALL
 topic: "Защита прав обучающихся: способы"
 section: защита прав
 source_id: FED-01

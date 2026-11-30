@@ -1,5 +1,6 @@
 ---
 id: mai-01
+university: MAI
 topic: Сколько раз можно пересдавать задолженность в МАИ и в какой срок
 section: пересдачи
 source_id: MAI-01

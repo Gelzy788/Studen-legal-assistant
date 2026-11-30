@@ -54,3 +54,12 @@ CREATE TABLE IF NOT EXISTS legal_card (
 
 CREATE INDEX IF NOT EXISTS idx_legal_card_search
     ON legal_card USING GIN (search_vector);
+
+-- Код вуза карточки: MAI, … или ALL для федеральной нормы.
+-- Отдельным ALTER, а не в CREATE TABLE: в уже созданной базе (docker volume)
+-- CREATE TABLE IF NOT EXISTS ничего не меняет, а ALTER ... IF NOT EXISTS добавит колонку.
+-- Старые строки получат ALL, а CardLoader при старте перезапишет их реальным кодом.
+ALTER TABLE legal_card ADD COLUMN IF NOT EXISTS university TEXT NOT NULL DEFAULT 'ALL';
+
+CREATE INDEX IF NOT EXISTS idx_legal_card_university
+    ON legal_card (university);

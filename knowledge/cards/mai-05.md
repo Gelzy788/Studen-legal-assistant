@@ -1,5 +1,6 @@
 ---
 id: mai-05
+university: MAI
 topic: Условия получения академической стипендии в МАИ
 section: стипендии
 source_id: MAI-05

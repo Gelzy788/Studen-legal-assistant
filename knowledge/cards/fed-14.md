@@ -1,5 +1,6 @@
 ---
 id: fed-14
+university: ALL
 topic: "Академический отпуск: основания"
 section: академ
 source_id: FED-04

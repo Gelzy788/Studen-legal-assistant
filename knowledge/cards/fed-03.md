@@ -1,5 +1,6 @@
 ---
 id: fed-03
+university: ALL
 topic: Академическая задолженность
 section: пересдачи
 source_id: FED-01

@@ -1,5 +1,6 @@
 ---
 id: fed-15
+university: ALL
 topic: "Академический отпуск: продолжительность"
 section: академ
 source_id: FED-04

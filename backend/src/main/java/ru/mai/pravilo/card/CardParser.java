@@ -36,6 +36,7 @@ public class CardParser {
 
         return new LegalCard(
                 asText(yaml.get("id")),
+                asText(yaml.get("university")),
                 asText(yaml.get("topic")),
                 asText(yaml.get("source_id")),
                 asText(yaml.get("document")),

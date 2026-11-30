@@ -1,5 +1,6 @@
 ---
 id: mai-03
+university: MAI
 topic: Сроки ликвидации задолженности в МАИ — распоряжение деканата
 section: пересдачи
 source_id: MAI-01

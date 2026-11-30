@@ -1,5 +1,6 @@
 ---
 id: fed-07
+university: ALL
 topic: Основания отчисления
 section: отчисление
 source_id: FED-01

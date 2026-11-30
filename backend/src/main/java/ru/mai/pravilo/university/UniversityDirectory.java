@@ -1,0 +1,39 @@
+package ru.mai.pravilo.university;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+ * Справочник вузов из application.yml (app.universities).
+ * Новый вуз добавляется строкой в application.yml — код менять не нужно.
+ * ALL — федеральные нормы: это не вуз, в справочнике его нет, но карточки с ним допустимы.
+ */
+@Component
+@ConfigurationProperties(prefix = "app")
+public class UniversityDirectory {
+
+    /** Код федеральных норм: общие для всех вузов карточки. */
+    public static final String FEDERAL = "ALL";
+
+    private List<University> universities = List.of();
+
+    public List<University> getUniversities() {
+        return universities;
+    }
+
+    public void setUniversities(List<University> universities) {
+        this.universities = universities;
+    }
+
+    /** true — код есть в справочнике. ALL сюда не входит. */
+    public boolean contains(String code) {
+        return universities.stream().anyMatch(u -> u.code().equals(code));
+    }
+
+    /** true — такой код можно указать в карточке: вуз из справочника или ALL. */
+    public boolean isAllowedCardCode(String code) {
+        return FEDERAL.equals(code) || contains(code);
+    }
+}

@@ -1,5 +1,6 @@
 ---
 id: fed-06
+university: ALL
 topic: Отчисление за неустранённую академическую задолженность
 section: отчисление
 source_id: FED-01

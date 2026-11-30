@@ -1,5 +1,6 @@
 ---
 id: fed-17
+university: ALL
 topic: "Академический отпуск: решение и оформление"
 section: академ
 source_id: FED-04

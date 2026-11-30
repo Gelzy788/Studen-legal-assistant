@@ -101,8 +101,11 @@ public class AskService {
             return save(clientId, question, AnswerStatus.URGENT, URGENT_TEXT, List.of(), defaultContacts);
         }
 
-        // 3. Поиск карточек. Ничего не нашли — «нет в базе», модель не вызываем.
-        List<String> foundIds = searchService.search(question).stream().map(CardHit::id).toList();
+        // 3. Поиск карточек: федеральные нормы + выбранный вуз (не выбран — только федеральные).
+        //    Ничего не нашли — «нет в базе», модель не вызываем.
+        String university = request.university() == null || request.university().isBlank()
+                ? null : request.university().trim();
+        List<String> foundIds = searchService.search(question, university).stream().map(CardHit::id).toList();
         List<LegalCard> foundCards = cardRepository.findByIds(foundIds);
         if (foundCards.isEmpty()) {
             log.info("Ответ NOT_FOUND: поиск ничего не нашёл");

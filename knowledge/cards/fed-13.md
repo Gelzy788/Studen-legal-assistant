@@ -1,5 +1,6 @@
 ---
 id: fed-13
+university: ALL
 topic: "Государственная социальная стипендия: назначение"
 section: стипендии
 source_id: FED-03

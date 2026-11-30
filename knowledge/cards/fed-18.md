@@ -1,5 +1,6 @@
 ---
 id: fed-18
+university: ALL
 topic: "Общежитие: кому предоставляется"
 section: общежитие
 source_id: FED-01

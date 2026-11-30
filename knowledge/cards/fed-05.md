@@ -1,5 +1,6 @@
 ---
 id: fed-05
+university: ALL
 topic: Платная или бесплатная пересдача
 section: пересдачи
 source_id: FED-01

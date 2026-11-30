@@ -1,5 +1,6 @@
 ---
 id: fed-08
+university: ALL
 topic: Отчисление по собственному желанию
 section: отчисление
 source_id: FED-01

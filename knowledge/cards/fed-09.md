@@ -1,5 +1,6 @@
 ---
 id: fed-09
+university: ALL
 topic: Восстановление после отчисления по собственному желанию
 section: отчисление
 source_id: FED-01

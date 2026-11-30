@@ -1,5 +1,6 @@
 ---
 id: fed-16
+university: ALL
 topic: "Академический отпуск: заявление и документы"
 section: академ
 source_id: FED-04
