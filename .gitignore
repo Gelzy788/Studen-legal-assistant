@@ -2,3 +2,6 @@
 target/
 node_modules/
 dist/
+
+# PDF локальных актов МАИ не храним в git: ссылки в knowledge/raw/mai/links.txt
+knowledge/raw/mai/*.pdf
