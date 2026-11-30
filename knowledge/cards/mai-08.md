@@ -6,7 +6,7 @@ document: Положение о порядке предоставления ме
 point: п. 5.1
 url: https://mai.ru/upload/iblock/70b/zzn4he98wv1y0e89qgkrpdrt2w92zg7j/2026.08.31_253_ORG_Ob-utverzhdenii-Polozheniya-o-poryadke-predstavleniya-mest-v-obshchezhitiyakh-Studencheskogo-gorodka.pdf
 edition: первоначальная; вступает в силу 01.09.2026
-checked_at: нужно проверить
+checked_at: 2026-11-30
 keywords: [общежитие, общага, как получить общежитие, как заселиться, заселение, заявление на общежитие, куда подать заявление, куда обращаться за общежитием, дирекция института, деканат, комната для семьи, студенческая семья, семейная комната, место в общежитии, МАИ]
 contacts: [деканат, студенческий офис, профком]
 ---
