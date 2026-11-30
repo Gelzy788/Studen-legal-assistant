@@ -58,3 +58,10 @@
 .urgent-notice { padding: 1rem; border: 2px solid #b54708; border-radius: 0.75rem; background: #fff4e8; color: #612d05; }
 .urgent-notice h3 { margin-bottom: 0.5rem; color: #612d05; }
 .urgent-notice p { margin: 0; white-space: pre-wrap; }
+
+.not-found-notice { margin-top: 1rem; padding: 1rem; border-left: 4px solid #9a6700; border-radius: 0.35rem 0.7rem 0.7rem 0.35rem; background: #fff8e6; color: #4f3900; line-height: 1.5; }
+.not-found-notice h3 { margin-bottom: 0.45rem; color: #4f3900; }
+.not-found-notice p { margin: 0; white-space: pre-wrap; }
+.answer-new-question { min-height: 2.7rem; margin-top: 1rem; padding: 0.55rem 0.85rem; border: 1px solid #1557b0; border-radius: 0.6rem; background: #fff; color: #1557b0; font: inherit; font-weight: 650; cursor: pointer; }
+.answer-new-question:hover { background: #edf4ff; }
+.answer-new-question:focus-visible { outline: 3px solid #78aaff; outline-offset: 3px; }

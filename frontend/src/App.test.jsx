@@ -103,6 +103,17 @@ describe('форма вопроса', () => {
     expect(field).toHaveValue('Как подать заявление на общежитие?')
   })
 
+  it('не показывает пользователю внутренний текст ошибки обработки', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(new Error('org.postgresql.SQLException: SELECT * FROM question_history; key=secret'))
+    const { user, field } = renderForm(onSubmit)
+    await user.type(field, 'Вопрос о правах студента')
+    await user.click(screen.getByRole('button', { name: 'Получить ответ' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось получить ответ. Попробуйте ещё раз.')
+    expect(screen.queryByText(/SQLException|question_history|secret/)).not.toBeInTheDocument()
+    expect(field).toHaveValue('Вопрос о правах студента')
+  })
+
   it('добавляет перенос строки по Enter внутри многострочного поля', async () => {
     const { user, field } = renderForm()
     await user.type(field, 'Первая строка{Enter}Вторая строка')
@@ -172,6 +183,25 @@ describe('карточка ответа и источников', () => {
     expect(screen.getByText('Нет в базе')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Открыть источник/ })).not.toBeInTheDocument()
     expect(screen.getByText('Тестовый дисклеймер.')).toBeInTheDocument()
+  })
+
+  it('показывает направление и действие для NOT_FOUND без фиктивных источников', async () => {
+    const user = userEvent.setup()
+    const onNewQuestion = vi.fn()
+    render(<AnswerCard entry={{
+      ...foundEntry,
+      status: 'NOT_FOUND',
+      answerText: 'В доступных документах не найдено достаточно информации для ответа.',
+      sources: [sourceOne],
+    }} onNewQuestion={onNewQuestion} />)
+
+    expect(screen.getByRole('heading', { name: 'Нет в базе' })).toBeInTheDocument()
+    expect(screen.getByText('В доступных документах не найдено достаточно информации для ответа.')).toBeInTheDocument()
+    expect(screen.getByText('Тестовая организация')).toBeInTheDocument()
+    expect(screen.getByText('Тестовый дисклеймер.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Открыть источник/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Задать другой вопрос' }))
+    expect(onNewQuestion).toHaveBeenCalledOnce()
   })
 
   it('игнорирует источники для NOT_FOUND, если они ошибочно присутствуют', () => {

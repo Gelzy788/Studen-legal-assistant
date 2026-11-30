@@ -2,6 +2,11 @@ import { useRef, useState } from 'react'
 
 const EMPTY_QUESTION_ERROR = 'Введите вопрос, чтобы получить ответ'
 const DEFAULT_SUBMIT_ERROR = 'Не удалось получить ответ. Попробуйте ещё раз.'
+const SAFE_SUBMIT_ERRORS = new Set([DEFAULT_SUBMIT_ERROR, 'Сервис ответов пока недоступен. Попробуйте позже.'])
+
+function publicSubmitError(error) {
+  return error instanceof Error && SAFE_SUBMIT_ERRORS.has(error.message) ? error.message : DEFAULT_SUBMIT_ERROR
+}
 
 export function QuestionForm({ onSubmit }) {
   const [question, setQuestion] = useState('')
@@ -27,7 +32,7 @@ export function QuestionForm({ onSubmit }) {
     try {
       await onSubmit(normalizedQuestion)
     } catch (error) {
-      setSubmitError(error instanceof Error && error.message ? error.message : DEFAULT_SUBMIT_ERROR)
+      setSubmitError(publicSubmitError(error))
     } finally {
       setIsLoading(false)
     }
