@@ -8,10 +8,13 @@ import java.util.UUID;
 /**
  * Полная запись истории: снимок вопроса и ответа, который увидел студент.
  * clientId здесь нет намеренно: он не должен попадать в JSON-ответы.
+ * university — код вуза на момент вопроса (MAI, …); null — вуз не выбран
+ * или запись сделана до появления выбора вуза.
  */
 public record HistoryEntry(
         UUID id,
         String question,
+        String university,
         AnswerStatus status,
         String answerText,
         List<Source> sources,
@@ -20,7 +23,11 @@ public record HistoryEntry(
         OffsetDateTime createdAt
 ) {
 
-    /** Источник ответа. Значения берутся из карточки базы знаний. */
+    /**
+     * Источник ответа. Значения берутся из карточки базы знаний.
+     * university — чей документ: код вуза карточки (MAI, …) или ALL для федеральной нормы.
+     * В старых записях истории поля нет — при чтении будет null.
+     */
     public record Source(
             String sourceId,
             String document,
@@ -28,8 +35,15 @@ public record HistoryEntry(
             String quote,
             String url,
             String revision,
-            LocalDate checkedAt
+            LocalDate checkedAt,
+            String university
     ) {
+
+        /** Источник без кода вуза — как в записях до появления выбора вуза. */
+        public Source(String sourceId, String document, String clause, String quote,
+                      String url, String revision, LocalDate checkedAt) {
+            this(sourceId, document, clause, quote, url, revision, checkedAt, null);
+        }
     }
 
     /** Контакт, куда направить студента. */

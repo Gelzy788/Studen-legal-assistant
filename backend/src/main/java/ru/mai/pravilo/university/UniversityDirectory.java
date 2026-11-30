@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Справочник вузов из application.yml (app.universities).
@@ -30,6 +31,11 @@ public class UniversityDirectory {
     /** true — код есть в справочнике. ALL сюда не входит. */
     public boolean contains(String code) {
         return universities.stream().anyMatch(u -> u.code().equals(code));
+    }
+
+    /** Вуз по коду из справочника; ALL и неизвестный код — пусто. */
+    public Optional<University> find(String code) {
+        return universities.stream().filter(u -> u.code().equals(code)).findFirst();
     }
 
     /** true — такой код можно указать в карточке: вуз из справочника или ALL. */

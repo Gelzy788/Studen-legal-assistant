@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 import ru.mai.pravilo.history.HistoryEntry;
 
-/** POST /api/ask {question} + заголовок X-Client-Id → запись в формате истории (HistoryEntry). */
+/** POST /api/ask {question, university} + заголовок X-Client-Id → запись в формате истории (HistoryEntry). */
 @RestController
 public class AskController {
 

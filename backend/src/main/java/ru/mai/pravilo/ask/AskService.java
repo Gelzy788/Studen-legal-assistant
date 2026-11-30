@@ -18,6 +18,8 @@ import ru.mai.pravilo.llm.GigaChatClient;
 import ru.mai.pravilo.llm.LlmAnswer;
 import ru.mai.pravilo.search.CardHit;
 import ru.mai.pravilo.search.CardSearchService;
+import ru.mai.pravilo.university.University;
+import ru.mai.pravilo.university.UniversityDirectory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -34,8 +36,9 @@ import java.util.UUID;
 
 /**
  * Главная логика POST /api/ask, строго по шагам:
- * 1) проверка входа → 2) острая ситуация → 3) поиск карточек → 4) GigaChat →
- * 5) источники из БД по card_ids → 6) сохранение в историю.
+ * 1) проверка входа (вопрос, клиент, вуз) → 2) острая ситуация → 3) поиск карточек
+ * выбранного вуза и федеральных → 4) GigaChat → 5) источники из БД по card_ids →
+ * 6) сохранение в историю вместе с кодом вуза.
  */
 @Service
 public class AskService {
@@ -52,10 +55,12 @@ public class AskService {
     private final UrgentDetector urgentDetector;
     private final CardSearchService searchService;
     private final CardRepository cardRepository;
+    private final UniversityDirectory universityDirectory;
     private final GigaChatClient gigaChatClient;
     private final ObjectMapper objectMapper;
     private final String systemPrompt;
     private final String disclaimer;
+    private final String noUniversityHint;
     private final List<HistoryEntry.Contact> defaultContacts;
 
     public AskService(
@@ -63,20 +68,24 @@ public class AskService {
             UrgentDetector urgentDetector,
             CardSearchService searchService,
             CardRepository cardRepository,
+            UniversityDirectory universityDirectory,
             GigaChatClient gigaChatClient,
             ObjectMapper objectMapper,
             @Value("classpath:prompts/system.txt") Resource systemPromptFile,
             @Value("${app.disclaimer}") String disclaimer,
-            @Value("${app.default-contacts}") String defaultContacts
+            @Value("${app.default-contacts}") String defaultContacts,
+            @Value("${app.no-university-hint}") String noUniversityHint
     ) throws IOException {
         this.historyService = historyService;
         this.urgentDetector = urgentDetector;
         this.searchService = searchService;
         this.cardRepository = cardRepository;
+        this.universityDirectory = universityDirectory;
         this.gigaChatClient = gigaChatClient;
         this.objectMapper = objectMapper;
         this.systemPrompt = StreamUtils.copyToString(systemPromptFile.getInputStream(), StandardCharsets.UTF_8);
         this.disclaimer = disclaimer;
+        this.noUniversityHint = noUniversityHint;
         this.defaultContacts = parseContacts(List.of(defaultContacts));
     }
 
@@ -94,36 +103,53 @@ public class AskService {
             );
         }
         UUID clientId = historyService.parseClientId(rawClientId);
+        University university = parseUniversity(request.university());
+        String universityCode = university == null ? null : university.code();
 
         // 2. Острая ситуация — сразу к человеку, модель не вызываем.
         if (urgentDetector.isUrgent(question)) {
             log.info("Ответ URGENT");
-            return save(clientId, question, AnswerStatus.URGENT, URGENT_TEXT, List.of(), defaultContacts);
+            return save(clientId, question, universityCode, AnswerStatus.URGENT, URGENT_TEXT,
+                    List.of(), defaultContacts);
         }
 
         // 3. Поиск карточек: федеральные нормы + выбранный вуз (не выбран — только федеральные).
         //    Ничего не нашли — «нет в базе», модель не вызываем.
-        String university = request.university() == null || request.university().isBlank()
-                ? null : request.university().trim();
-        List<String> foundIds = searchService.search(question, university).stream().map(CardHit::id).toList();
+        List<String> foundIds = searchService.search(question, universityCode).stream()
+                .map(CardHit::id).toList();
         List<LegalCard> foundCards = cardRepository.findByIds(foundIds);
         if (foundCards.isEmpty()) {
             log.info("Ответ NOT_FOUND: поиск ничего не нашёл");
-            return saveNotFound(clientId, question);
+            return saveNotFound(clientId, question, universityCode);
         }
 
         // 4. GigaChat пересказывает найденные карточки. Ошибка/таймаут → 503 (LlmUnavailableException).
-        String modelText = gigaChatClient.complete(systemPrompt, userMessage(question, foundCards));
+        String modelText = gigaChatClient.complete(systemPrompt, userMessage(question, university, foundCards));
 
         // 5. Источники — только из БД и только из найденных на шаге 3.
         LlmAnswer answer = LlmAnswer.parse(modelText, objectMapper);
         List<LegalCard> usedCards = cardsChosenByModel(answer, foundCards);
         if (usedCards.isEmpty()) {
-            return saveNotFound(clientId, question);
+            return saveNotFound(clientId, question, universityCode);
         }
         log.info("Ответ FOUND по карточкам {}", usedCards.stream().map(LegalCard::id).toList());
-        return save(clientId, question, AnswerStatus.FOUND, answer.answer().strip(),
+        String answerText = answer.answer().strip();
+        if (university == null) {
+            // Вуз не выбран: ответ только по федеральным нормам — подсказываем выбрать вуз.
+            answerText = answerText + "\n\n" + noUniversityHint;
+        }
+        return save(clientId, question, universityCode, AnswerStatus.FOUND, answerText,
                 toSources(usedCards), contactsOf(usedCards));
+    }
+
+    /** Пусто — вуз не выбран (null). Код не из app.universities (в т.ч. ALL) — 400 UNIVERSITY_UNKNOWN. */
+    private University parseUniversity(String rawCode) {
+        if (rawCode == null || rawCode.isBlank()) {
+            return null;
+        }
+        return universityDirectory.find(rawCode.trim())
+                .orElseThrow(() -> new HistoryBadRequestException(
+                        "UNIVERSITY_UNKNOWN", "Такого вуза нет в списке. Выберите вуз из списка."));
     }
 
     /**
@@ -154,17 +180,31 @@ public class AskService {
         return used;
     }
 
-    /** Сообщение для модели: только найденные карточки (id, цитата, пояснение, контакты) и вопрос. */
-    private static String userMessage(String question, List<LegalCard> cards) {
-        StringBuilder text = new StringBuilder("Карточки из базы:\n");
+    /**
+     * Сообщение для модели: вуз студента, найденные карточки (id, вуз, цитата, пояснение, контакты) и вопрос.
+     * Вуз карточки модель видит, чтобы не перенести правило одного вуза на другой.
+     */
+    private static String userMessage(String question, University university, List<LegalCard> cards) {
+        StringBuilder text = new StringBuilder("Вуз студента: ")
+                .append(university == null
+                        ? "не выбран (переданы только федеральные нормы)"
+                        : university.fullName() + " (код " + university.code() + ")")
+                .append("\n\nКарточки из базы:\n");
         for (LegalCard card : cards) {
             text.append("\n[id: ").append(card.id()).append("]\n")
+                    .append("Вуз карточки: ").append(cardOwner(card)).append('\n')
                     .append("Цитата: ").append(card.quote()).append('\n')
                     .append("Пояснение: ").append(card.summary()).append('\n')
                     .append("Куда обращаться: ").append(card.contacts()).append('\n');
         }
         text.append("\nВопрос студента: ").append(question);
         return text.toString();
+    }
+
+    private static String cardOwner(LegalCard card) {
+        return UniversityDirectory.FEDERAL.equals(card.university())
+                ? "ALL (федеральная норма, общая для всех вузов)"
+                : card.university();
     }
 
     private static List<HistoryEntry.Source> toSources(List<LegalCard> cards) {
@@ -176,7 +216,8 @@ public class AskService {
                         card.quote(),
                         card.url(),
                         card.edition(),
-                        parseDate(card.checkedAt())
+                        parseDate(card.checkedAt()),
+                        card.university()
                 ))
                 .toList();
     }
@@ -215,13 +256,15 @@ public class AskService {
         }
     }
 
-    private HistoryEntry saveNotFound(UUID clientId, String question) {
-        return save(clientId, question, AnswerStatus.NOT_FOUND, NOT_FOUND_TEXT, List.of(), defaultContacts);
+    private HistoryEntry saveNotFound(UUID clientId, String question, String university) {
+        return save(clientId, question, university, AnswerStatus.NOT_FOUND, NOT_FOUND_TEXT,
+                List.of(), defaultContacts);
     }
 
-    private HistoryEntry save(UUID clientId, String question, AnswerStatus status, String answerText,
-                              List<HistoryEntry.Source> sources, List<HistoryEntry.Contact> contacts) {
+    private HistoryEntry save(UUID clientId, String question, String university, AnswerStatus status,
+                              String answerText, List<HistoryEntry.Source> sources,
+                              List<HistoryEntry.Contact> contacts) {
         return historyService.save(clientId,
-                new NewHistoryEntry(question, status, answerText, sources, disclaimer, contacts));
+                new NewHistoryEntry(question, university, status, answerText, sources, disclaimer, contacts));
     }
 }

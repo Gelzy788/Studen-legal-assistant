@@ -25,13 +25,13 @@ public class HistoryRepository {
 
     private static final String INSERT_SQL = """
             INSERT INTO question_history
-                (id, client_id, question, status, answer_text, disclaimer, sources, contacts)
-            VALUES (?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)
+                (id, client_id, question, university, status, answer_text, disclaimer, sources, contacts)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)
             RETURNING created_at
             """;
 
     private static final String SELECT_PAGE_SQL = """
-            SELECT id, question, status, created_at
+            SELECT id, question, university, status, created_at
             FROM question_history
             WHERE client_id = ?
             ORDER BY created_at DESC, id DESC
@@ -45,7 +45,7 @@ public class HistoryRepository {
             """;
 
     private static final String SELECT_ONE_SQL = """
-            SELECT id, question, status, answer_text, disclaimer, sources, contacts, created_at
+            SELECT id, question, university, status, answer_text, disclaimer, sources, contacts, created_at
             FROM question_history
             WHERE id = ? AND client_id = ?
             """;
@@ -68,6 +68,7 @@ public class HistoryRepository {
                 id,
                 clientId,
                 question,
+                entry.university(),
                 entry.status().name(),
                 entry.answerText(),
                 entry.disclaimer(),
@@ -78,6 +79,7 @@ public class HistoryRepository {
         return new HistoryEntry(
                 id,
                 question,
+                entry.university(),
                 entry.status(),
                 entry.answerText(),
                 entry.sources(),
@@ -114,6 +116,7 @@ public class HistoryRepository {
         return (rs, rowNum) -> new HistorySummary(
                 rs.getObject("id", UUID.class),
                 rs.getString("question"),
+                rs.getString("university"),
                 AnswerStatus.valueOf(rs.getString("status")),
                 rs.getObject("created_at", OffsetDateTime.class)
         );
@@ -123,6 +126,7 @@ public class HistoryRepository {
         return (rs, rowNum) -> new HistoryEntry(
                 rs.getObject("id", UUID.class),
                 rs.getString("question"),
+                rs.getString("university"),
                 AnswerStatus.valueOf(rs.getString("status")),
                 rs.getString("answer_text"),
                 fromJson(rs.getString("sources"), SOURCES_TYPE),

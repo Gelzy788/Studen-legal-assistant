@@ -63,3 +63,7 @@ ALTER TABLE legal_card ADD COLUMN IF NOT EXISTS university TEXT NOT NULL DEFAULT
 
 CREATE INDEX IF NOT EXISTS idx_legal_card_university
     ON legal_card (university);
+
+-- Вуз, для которого задан вопрос: код из app.universities (MAI, …); NULL — вуз не выбран.
+-- Тоже отдельным ALTER: в старых записях истории колонка будет NULL.
+ALTER TABLE question_history ADD COLUMN IF NOT EXISTS university TEXT;

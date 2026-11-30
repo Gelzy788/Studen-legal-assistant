@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -46,6 +47,9 @@ class HistoryApiIntegrationTest {
 
     @Autowired
     private HistoryService historyService;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void emptyHistoryReturnsEmptyPage() throws Exception {
@@ -205,6 +209,48 @@ class HistoryApiIntegrationTest {
         HistoryPage secondPage = historyService.list(clientId.toString(), 2, 2);
         assertThat(secondPage.total()).isEqualTo(3);
         assertThat(secondPage.items()).hasSize(1);
+    }
+
+    @Test
+    void savesUniversityOfQuestionAndSource() throws Exception {
+        UUID clientId = UUID.randomUUID();
+        HistoryEntry saved = historyService.save(clientId, new NewHistoryEntry(
+                "Сколько раз можно пересдавать экзамен?",
+                "MAI",
+                AnswerStatus.FOUND,
+                "Тестовый ответ.",
+                List.of(new HistoryEntry.Source("mai-01", "Документ МАИ", "п. 1", "Цитата.",
+                        "https://example.org/mai", "редакция", LocalDate.of(2026, 11, 29), "MAI")),
+                "Тестовый дисклеймер.",
+                List.of(contact())
+        ));
+
+        mockMvc.perform(get("/api/history").header("X-Client-Id", clientId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].university").value("MAI"));
+        mockMvc.perform(get("/api/history/{id}", saved.id()).header("X-Client-Id", clientId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.university").value("MAI"))
+                .andExpect(jsonPath("$.sources[0].university").value("MAI"));
+    }
+
+    @Test
+    void oldEntryWithoutUniversityReadsAsNull() throws Exception {
+        UUID clientId = UUID.randomUUID();
+        UUID id = UUID.randomUUID();
+        // Запись «как до выбора вуза»: колонка university пустая, в источнике нет поля university.
+        jdbcTemplate.update("""
+                INSERT INTO question_history (id, client_id, question, status, answer_text, disclaimer, sources)
+                VALUES (?, ?, 'Старый вопрос?', 'FOUND', 'Ответ.', 'Дисклеймер.',
+                        '[{"sourceId":"fed-01","document":"Закон","clause":"ст. 1","quote":"Цитата.",
+                           "url":"https://example.org","revision":null,"checkedAt":null}]'::jsonb)
+                """, id, clientId);
+
+        mockMvc.perform(get("/api/history/{id}", id).header("X-Client-Id", clientId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.university").doesNotExist())
+                .andExpect(jsonPath("$.sources[0].sourceId").value("fed-01"))
+                .andExpect(jsonPath("$.sources[0].university").doesNotExist());
     }
 
     private static NewHistoryEntry foundEntry(String question) {
