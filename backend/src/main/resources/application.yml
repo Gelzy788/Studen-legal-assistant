@@ -10,6 +10,11 @@ spring:
     init:
       mode: always   # при старте выполняет schema.sql
 
+# Папка с карточками норм (*.md). В docker — /app/knowledge/cards (см. docker-compose.yml),
+# при локальном запуске из backend/ — ../knowledge/cards.
+app:
+  cards-dir: ${CARDS_DIR:../knowledge/cards}
+
 # Настройки LLM. Пока не используются — заведены заранее.
 llm:
   base-url: ${LLM_BASE_URL:}
