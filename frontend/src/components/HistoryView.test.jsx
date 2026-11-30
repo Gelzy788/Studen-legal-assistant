@@ -86,6 +86,28 @@ describe('экран истории', () => {
     expect(document.querySelector(`time[datetime="${secondSummary.createdAt}"]`)).toBeInTheDocument()
   })
 
+  it('показывает вуз у записи, а старую запись без вуза — без метки', async () => {
+    getHistory.mockResolvedValue(page([{ ...firstSummary, university: 'MAI' }, secondSummary]))
+    render(<HistoryView universities={[{ code: 'MAI', name: 'МАИ' }]} />)
+
+    expect(await screen.findByRole('heading', { name: firstSummary.question })).toBeInTheDocument()
+    expect(screen.getAllByText(/^Вуз:/)).toHaveLength(1)
+    expect(screen.getByText('Вуз: МАИ')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: secondSummary.question })).toBeInTheDocument()
+  })
+
+  it('открытая запись показывает метки источников', async () => {
+    const user = userEvent.setup()
+    getHistory.mockResolvedValue(page([{ ...firstSummary, university: 'MAI' }]))
+    getHistoryEntry.mockResolvedValue({ ...answer, university: 'MAI', sources: [{ ...answer.sources[0], university: 'ALL' }] })
+    render(<HistoryView universities={[{ code: 'MAI', name: 'МАИ' }]} />)
+
+    await user.click(await screen.findByRole('button', { name: 'Открыть сохранённый ответ' }))
+
+    expect(await screen.findByText('Федеральная норма')).toBeInTheDocument()
+    expect(screen.getByText('Вуз: МАИ')).toBeInTheDocument()
+  })
+
   it('открывает полную сохранённую запись в AnswerCard', async () => {
     const user = userEvent.setup()
     getHistory.mockResolvedValue(page([firstSummary]))

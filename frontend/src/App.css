@@ -11,7 +11,7 @@
 }
 
 body { min-width: 320px; min-height: 100vh; margin: 0; }
-button, textarea { font: inherit; }
+button, textarea, select { font: inherit; }
 .app-shell { width: min(100% - 2rem, 800px); margin: 0 auto; padding: 2rem 0 3rem; }
 .app-header { margin-bottom: 1.5rem; }
 .app-header h1 { margin: 0; color: #17345a; font-size: clamp(1.8rem, 5vw, 2.35rem); letter-spacing: -0.035em; }
@@ -26,6 +26,11 @@ button, textarea { font: inherit; }
 .question-form textarea:focus-visible,
 .primary-button:focus-visible { outline: 3px solid #78aaff; outline-offset: 3px; border-color: #1557b0; }
 .question-form textarea[aria-invalid="true"] { border-color: #b42318; }
+.university-field { margin-bottom: 1.1rem; }
+.university-field select { display: block; width: 100%; min-height: 2.75rem; padding: 0.6rem 0.8rem; border: 1px solid #8999ad; border-radius: 0.65rem; background: #fff; color: #17263a; }
+.university-field select:focus-visible { outline: 3px solid #78aaff; outline-offset: 3px; border-color: #1557b0; }
+.university-hint { margin: 0.45rem 0 0; color: #40536c; font-size: 0.95rem; line-height: 1.45; }
+.university-note { margin: 0.3rem 0 0; color: #53647a; font-size: 0.85rem; line-height: 1.45; }
 .privacy-note { margin: 0.55rem 0 0; color: #53647a; font-size: 0.9rem; line-height: 1.45; }
 .form-error { margin: 0.65rem 0 0; color: #a32119; font-weight: 600; line-height: 1.45; }
 .primary-button { width: 100%; min-height: 2.9rem; margin-top: 1rem; padding: 0.7rem 1rem; border: 0; border-radius: 0.65rem; background: #1557b0; color: #fff; font-weight: 700; cursor: pointer; }

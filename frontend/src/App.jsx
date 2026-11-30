@@ -4,16 +4,34 @@ import { AnswerCard } from './components/AnswerCard.jsx'
 import { HistoryView } from './components/HistoryView.jsx'
 import { getClientId } from './api/clientIdentity.js'
 import { askQuestion } from './api/askApi.js'
+import { getUniversities } from './api/universityApi.js'
+import { getSavedUniversity, saveUniversity } from './api/universityChoice.js'
 import './App.css'
 
 function currentScreen() {
   return window.location.hash === '#history' ? 'history' : 'question'
 }
 
-export default function App({ onSubmitQuestion = askQuestion } = {}) {
+export default function App({ onSubmitQuestion = askQuestion, loadUniversities = getUniversities } = {}) {
   const [answer, setAnswer] = useState(null)
   const [screen, setScreen] = useState(currentScreen)
   const [clientIdentityAvailable] = useState(() => Boolean(getClientId()))
+  const [universities, setUniversities] = useState([])
+  const [universitiesLoadFailed, setUniversitiesLoadFailed] = useState(false)
+  const [savedUniversity, setSavedUniversity] = useState(getSavedUniversity)
+
+  // Сохранённый код считается выбранным, только если такой вуз есть в загруженном справочнике.
+  const university = universities.some((item) => item.code === savedUniversity) ? savedUniversity : null
+
+  useEffect(() => {
+    const controller = new AbortController()
+    loadUniversities({ signal: controller.signal })
+      .then((list) => setUniversities(list))
+      .catch((error) => {
+        if (error?.name !== 'AbortError') setUniversitiesLoadFailed(true)
+      })
+    return () => controller.abort()
+  }, [loadUniversities])
 
   useEffect(() => {
     function syncScreenWithLocation() {
@@ -29,9 +47,14 @@ export default function App({ onSubmitQuestion = askQuestion } = {}) {
     setScreen(nextScreen)
   }
 
+  function handleUniversityChange(code) {
+    setSavedUniversity(code)
+    saveUniversity(code)
+  }
+
   async function handleQuestionSubmit(question) {
     setAnswer(null)
-    const receivedAnswer = await onSubmitQuestion(question)
+    const receivedAnswer = await onSubmitQuestion(question, university ? { university } : {})
     setAnswer(receivedAnswer)
   }
 
@@ -59,11 +82,17 @@ export default function App({ onSubmitQuestion = askQuestion } = {}) {
         )}
       </header>
       {screen === 'history' ? (
-        <HistoryView onBack={startNewQuestion} onNewQuestion={startNewQuestion} />
+        <HistoryView onBack={startNewQuestion} onNewQuestion={startNewQuestion} universities={universities} />
       ) : (
         <>
-          <QuestionForm onSubmit={handleQuestionSubmit} />
-          {answer && <AnswerCard entry={answer} onNewQuestion={startNewQuestion} />}
+          <QuestionForm
+            onSubmit={handleQuestionSubmit}
+            universities={universities}
+            university={university}
+            onUniversityChange={handleUniversityChange}
+            universitiesLoadFailed={universitiesLoadFailed}
+          />
+          {answer && <AnswerCard entry={answer} onNewQuestion={startNewQuestion} universities={universities} />}
         </>
       )}
     </main>

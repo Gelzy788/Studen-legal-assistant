@@ -6,6 +6,13 @@ const VALID_STATUSES = new Set(['FOUND', 'NOT_FOUND', 'URGENT'])
 // Тексты совпадают с теми, что QuestionForm умеет показывать студенту (SAFE_SUBMIT_ERRORS).
 const DEFAULT_ERROR = 'Не удалось получить ответ. Попробуйте ещё раз.'
 const UNAVAILABLE_ERROR = 'Сервис ответов пока недоступен. Попробуйте позже.'
+export const UNIVERSITY_UNKNOWN_ERROR = 'Выбранного вуза нет в списке. Выберите вуз заново или задайте вопрос без выбора вуза.'
+
+function messageFor(kind, code) {
+  if (kind === 'unavailable') return UNAVAILABLE_ERROR
+  if (code === 'UNIVERSITY_UNKNOWN') return UNIVERSITY_UNKNOWN_ERROR
+  return DEFAULT_ERROR
+}
 
 export class AskApiError extends Error {
   /**
@@ -13,7 +20,7 @@ export class AskApiError extends Error {
    * code и detail — поля ProblemDetail от backend, если он их прислал.
    */
   constructor(kind, { status = null, code = null, detail = null } = {}) {
-    super(kind === 'unavailable' ? UNAVAILABLE_ERROR : DEFAULT_ERROR)
+    super(messageFor(kind, code))
     this.name = 'AskApiError'
     this.kind = kind
     this.status = status
@@ -50,8 +57,11 @@ async function readProblem(response) {
   }
 }
 
-/** POST /api/ask: отправляет вопрос и возвращает запись в формате истории. */
-export async function askQuestion(question, { signal } = {}) {
+/**
+ * POST /api/ask: отправляет вопрос и возвращает запись в формате истории.
+ * university — код выбранного вуза; не выбран (null) → поле в запрос не попадает.
+ */
+export async function askQuestion(question, { signal, university = null } = {}) {
   const text = typeof question === 'string' ? question.trim() : ''
   if (!text) throw new AskApiError('request', { code: 'QUESTION_BLANK' })
 
@@ -67,7 +77,7 @@ export async function askQuestion(question, { signal } = {}) {
         'Content-Type': 'application/json',
         'X-Client-Id': clientId,
       },
-      body: JSON.stringify({ question: text }),
+      body: JSON.stringify(university ? { question: text, university } : { question: text }),
       ...(signal ? { signal } : {}),
     })
   } catch (error) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getHistory, getHistoryEntry } from '../api/historyApi.js'
 import { AnswerCard } from './AnswerCard.jsx'
+import { universityLabel } from '../api/universityApi.js'
 import './HistoryView.css'
 
 const PAGE_SIZE = 50
@@ -31,7 +32,7 @@ function publicError(error, fallback) {
     : fallback
 }
 
-export function HistoryView({ onBack, onNewQuestion }) {
+export function HistoryView({ onBack, onNewQuestion, universities = [] }) {
   const [items, setItems] = useState([])
   const [total, setTotal] = useState(0)
   const [nextOffset, setNextOffset] = useState(0)
@@ -171,20 +172,25 @@ export function HistoryView({ onBack, onNewQuestion }) {
     return (
       <>
         <ol className="history-list">
-          {items.map((item) => (
-            <li className="history-item" key={item.id}>
-              <article>
-                <h3>{item.question}</h3>
-                <p className={`history-status history-status-${item.status.toLowerCase()}`}>
-                  {STATUS_LABELS[item.status]}
-                </p>
-                <time dateTime={item.createdAt}>{displayDate(item.createdAt)}</time>
-                <button type="button" className="secondary-button" onClick={() => openEntry(item.id)}>
-                  Открыть сохранённый ответ
-                </button>
-              </article>
-            </li>
-          ))}
+          {items.map((item) => {
+            // Записи до появления выбора вуза приходят без кода — их показываем без строки «Вуз».
+            const universityName = universityLabel(item.university, universities)
+            return (
+              <li className="history-item" key={item.id}>
+                <article>
+                  <h3>{item.question}</h3>
+                  {universityName && <p className="history-university">Вуз: {universityName}</p>}
+                  <p className={`history-status history-status-${item.status.toLowerCase()}`}>
+                    {STATUS_LABELS[item.status]}
+                  </p>
+                  <time dateTime={item.createdAt}>{displayDate(item.createdAt)}</time>
+                  <button type="button" className="secondary-button" onClick={() => openEntry(item.id)}>
+                    Открыть сохранённый ответ
+                  </button>
+                </article>
+              </li>
+            )
+          })}
         </ol>
         {isLoadingMore && <p className="history-message" role="status">Загружаем следующую страницу истории…</p>}
         {loadMoreError && (
@@ -220,7 +226,7 @@ export function HistoryView({ onBack, onNewQuestion }) {
       )
     }
 
-    return entry ? <AnswerCard entry={entry} onNewQuestion={onNewQuestion} /> : null
+    return entry ? <AnswerCard entry={entry} onNewQuestion={onNewQuestion} universities={universities} /> : null
   }
 
   return (

@@ -49,6 +49,36 @@ describe('API вопроса', () => {
     }))
   })
 
+  it('передаёт код выбранного вуза полем university', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ...entry, university: 'MAI' }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(askQuestion('Тестовый вопрос?', { university: 'MAI' })).resolves.toMatchObject({ university: 'MAI' })
+    expect(fetchMock).toHaveBeenCalledWith('/api/ask', expect.objectContaining({
+      body: JSON.stringify({ question: 'Тестовый вопрос?', university: 'MAI' }),
+    }))
+  })
+
+  it('не передаёт поле university, если вуз не выбран', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(entry))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await askQuestion('Тестовый вопрос?', { university: null })
+
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty('university')
+  })
+
+  it('показывает понятный текст для UNIVERSITY_UNKNOWN', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(problem(400, 'UNIVERSITY_UNKNOWN', 'Такого вуза нет в списке. Выберите вуз из списка.')))
+
+    await expect(askQuestion('Тестовый вопрос?', { university: 'OLD' })).rejects.toMatchObject({
+      kind: 'request',
+      status: 400,
+      code: 'UNIVERSITY_UNKNOWN',
+      message: 'Выбранного вуза нет в списке. Выберите вуз заново или задайте вопрос без выбора вуза.',
+    })
+  })
+
   it.each(['NOT_FOUND', 'URGENT'])('возвращает ответ со статусом %s как обычную запись', async (status) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ ...entry, status })))
 

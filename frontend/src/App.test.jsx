@@ -244,6 +244,34 @@ describe('карточка ответа и источников', () => {
   })
 })
 
+describe('метки вуза в карточке ответа', () => {
+  const universities = [{ code: 'MAI', name: 'МАИ' }]
+
+  it('у каждого источника видно, чей это документ', () => {
+    const entry = {
+      ...foundEntry,
+      university: 'MAI',
+      sources: [
+        { ...sourceOne, university: 'MAI' },
+        { ...sourceOne, sourceId: 'test-source-2', document: 'Федеральный тестовый документ', university: 'ALL' },
+      ],
+    }
+    const { container } = render(<AnswerCard entry={entry} universities={universities} />)
+
+    const owners = [...container.querySelectorAll('.source-card .source-owner')].map((node) => node.textContent)
+    expect(owners).toEqual(['МАИ', 'Федеральная норма'])
+    expect(screen.getByText('Вуз: МАИ')).toBeInTheDocument()
+  })
+
+  it('старая запись без кода вуза показывается без меток', () => {
+    const { container } = render(<AnswerCard entry={foundEntry} universities={universities} />)
+
+    expect(container.querySelector('.source-owner')).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Вуз:/)).not.toBeInTheDocument()
+    expect(screen.getByText('Тестовая дословная цитата.')).toBeInTheDocument()
+  })
+})
+
 describe('приложение без API ответов', () => {
   it('передаёт ответ обработчика в карточку, включая цитату и ссылку', async () => {
     const user = userEvent.setup()
@@ -253,7 +281,8 @@ describe('приложение без API ответов', () => {
     await user.type(field, '  Тестовый вопрос?  ')
     await user.click(screen.getByRole('button', { name: 'Получить ответ' }))
 
-    expect(onSubmitQuestion).toHaveBeenCalledWith('Тестовый вопрос?')
+    // Вуз не выбран → в обработчик не передаётся код вуза.
+    expect(onSubmitQuestion).toHaveBeenCalledWith('Тестовый вопрос?', {})
     expect(await screen.findByRole('heading', { name: 'Ответ найден' })).toBeInTheDocument()
     expect(screen.getByText('Тестовая дословная цитата.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Открыть источник: Тестовый документ (фиктивные данные для теста)' }))

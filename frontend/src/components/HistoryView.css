@@ -44,3 +44,4 @@
   .history-heading-row { align-items: flex-start; flex-direction: column; }
   .history-heading-row .text-button { width: 100%; }
 }
+.history-university { margin: 0.35rem 0 0; color: #40536c; font-weight: 600; }

@@ -24,6 +24,7 @@ function response(data) {
 
 function mockHistoryApi(fetchMock, items = [savedAnswer]) {
   fetchMock.mockImplementation((url) => {
+    if (String(url) === '/api/universities') return Promise.resolve(response([{ code: 'MAI', name: 'МАИ' }]))
     if (String(url).startsWith('/api/history?')) {
       return Promise.resolve(response({ items: items.map(({ answerText, sources, disclaimer, contacts, ...summary }) => summary), total: items.length, limit: 50, offset: 0 }))
     }
@@ -92,8 +93,10 @@ describe('навигация и сохранение истории в прил�
     firstMount.unmount()
     render(<App />)
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
-    expect(fetchMock.mock.calls.map(([url, options]) => [url, options.headers['X-Client-Id']]))
+    // Справочник вузов тоже запрашивается при монтировании — здесь считаем только запросы истории.
+    const historyCalls = () => fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/history'))
+    await waitFor(() => expect(historyCalls()).toHaveLength(2))
+    expect(historyCalls().map(([url, options]) => [url, options.headers['X-Client-Id']]))
       .toEqual([
         ['/api/history?limit=50&offset=0', CLIENT_ID],
         ['/api/history?limit=50&offset=0', CLIENT_ID],

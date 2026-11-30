@@ -1,3 +1,4 @@
+import { universityLabel } from '../api/universityApi.js'
 import './AnswerCard.css'
 
 const STATUS_LABELS = {
@@ -17,7 +18,7 @@ export function safeHttpUrl(value) {
   }
 }
 
-export function SourceCard({ source }) {
+export function SourceCard({ source, universities = [] }) {
   if (!source || typeof source !== 'object') return null
 
   const documentName = typeof source.document === 'string' ? source.document : ''
@@ -26,9 +27,12 @@ export function SourceCard({ source }) {
   const url = safeHttpUrl(source.url)
   const revision = typeof source.revision === 'string' ? source.revision : ''
   const checkedAt = typeof source.checkedAt === 'string' ? source.checkedAt : ''
+  // Чей документ: название вуза или «Федеральная норма». В старых записях кода нет — метку не показываем.
+  const owner = universityLabel(source.university, universities)
 
   return (
     <article className="source-card">
+      {owner && <p className="source-owner">{owner}</p>}
       <h4>{documentName || 'Источник'}</h4>
       {clause && <p className="source-clause">{clause}</p>}
       {quote && <blockquote className="source-quote">{quote}</blockquote>}
@@ -59,7 +63,7 @@ function ContactCard({ contact }) {
   )
 }
 
-export function AnswerCard({ entry, onNewQuestion }) {
+export function AnswerCard({ entry, onNewQuestion, universities = [] }) {
   const answer = entry && typeof entry === 'object' ? entry : {}
   const status = typeof answer.status === 'string' ? answer.status : ''
   const statusLabel = STATUS_LABELS[status] || 'Ответ'
@@ -68,6 +72,7 @@ export function AnswerCard({ entry, onNewQuestion }) {
   const disclaimer = typeof answer.disclaimer === 'string' ? answer.disclaimer : ''
   const contacts = Array.isArray(answer.contacts) ? answer.contacts : []
   const sources = status === 'NOT_FOUND' || !Array.isArray(answer.sources) ? [] : answer.sources
+  const universityName = universityLabel(answer.university, universities)
   const notFoundText = answerText || 'В доступных официальных документах не найдено достаточно информации для достоверного ответа.'
 
   return (
@@ -87,7 +92,13 @@ export function AnswerCard({ entry, onNewQuestion }) {
           <p>{notFoundText}</p>
         </section>
       )}
-      {question && <section className="answer-question"><h3>Ваш вопрос</h3><p>{question}</p></section>}
+      {question && (
+        <section className="answer-question">
+          <h3>Ваш вопрос</h3>
+          <p>{question}</p>
+          {universityName && <p className="answer-university">Вуз: {universityName}</p>}
+        </section>
+      )}
       {answerText && status !== 'URGENT' && status !== 'NOT_FOUND' && <section className="answer-explanation"><h3>Ответ</h3><p>{answerText}</p></section>}
 
       {sources.length > 0 && (
@@ -95,7 +106,7 @@ export function AnswerCard({ entry, onNewQuestion }) {
           <h3>Источники</h3>
           <div className="source-list">
             {sources.map((source, index) => (
-              <SourceCard key={source?.sourceId || `${source?.document || 'source'}-${index}`} source={source} />
+              <SourceCard key={source?.sourceId || `${source?.document || 'source'}-${index}`} source={source} universities={universities} />
             ))}
           </div>
         </section>

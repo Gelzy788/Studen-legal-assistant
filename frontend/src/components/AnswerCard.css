@@ -65,3 +65,15 @@
 .answer-new-question { min-height: 2.7rem; margin-top: 1rem; padding: 0.55rem 0.85rem; border: 1px solid #1557b0; border-radius: 0.6rem; background: #fff; color: #1557b0; font: inherit; font-weight: 650; cursor: pointer; }
 .answer-new-question:hover { background: #edf4ff; }
 .answer-new-question:focus-visible { outline: 3px solid #78aaff; outline-offset: 3px; }
+
+.source-card .source-owner {
+  display: inline-block;
+  margin: 0 0 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: #e3ecfa;
+  color: #17345a;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.answer-university { color: #40536c; font-weight: 600; }
