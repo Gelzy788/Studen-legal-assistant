@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+
+:root {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17263a;
+  background: #f3f6fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body { min-width: 320px; min-height: 100vh; margin: 0; }
+button, textarea { font: inherit; }
+.app-shell { width: min(100% - 2rem, 800px); margin: 0 auto; padding: 2rem 0 3rem; }
+.app-header { margin-bottom: 1.5rem; }
+.app-header h1 { margin: 0; color: #17345a; font-size: clamp(1.8rem, 5vw, 2.35rem); letter-spacing: -0.035em; }
+.app-tagline { margin: 0.35rem 0 0; color: #53647a; }
+.app-disclaimer { margin: 1rem 0 0; padding: 0.9rem 1rem; border-left: 4px solid #2563c9; border-radius: 0.25rem 0.7rem 0.7rem 0.25rem; background: #e9f1ff; color: #243b5b; line-height: 1.5; }
+.question-form { padding: clamp(1.1rem, 4vw, 1.75rem); border: 1px solid #d7e0ed; border-radius: 1rem; background: #fff; box-shadow: 0 10px 30px rgb(23 48 79 / 7%); }
+.question-form h2 { margin: 0; font-size: 1.4rem; }
+.form-intro { margin: 0.5rem 0 1.25rem; color: #53647a; line-height: 1.5; }
+.field-label { display: block; margin-bottom: 0.45rem; font-weight: 650; }
+.question-form textarea { display: block; width: 100%; min-height: 8rem; padding: 0.8rem 0.9rem; resize: vertical; border: 1px solid #8999ad; border-radius: 0.65rem; background: #fff; color: #17263a; line-height: 1.5; }
+.question-form textarea::placeholder { color: #68788c; opacity: 1; }
+.question-form textarea:focus-visible,
+.primary-button:focus-visible { outline: 3px solid #78aaff; outline-offset: 3px; border-color: #1557b0; }
+.question-form textarea[aria-invalid="true"] { border-color: #b42318; }
+.privacy-note { margin: 0.55rem 0 0; color: #53647a; font-size: 0.9rem; line-height: 1.45; }
+.form-error { margin: 0.65rem 0 0; color: #a32119; font-weight: 600; line-height: 1.45; }
+.primary-button { width: 100%; min-height: 2.9rem; margin-top: 1rem; padding: 0.7rem 1rem; border: 0; border-radius: 0.65rem; background: #1557b0; color: #fff; font-weight: 700; cursor: pointer; }
+.primary-button:hover:not(:disabled) { background: #10468f; }
+.primary-button:disabled { background: #657b99; cursor: wait; }
+.loading-message { margin: 0.75rem 0 0; color: #40536c; text-align: center; }
+
+@media (max-width: 480px) {
+  .app-shell { width: min(100% - 1.25rem, 800px); padding-top: 1.25rem; }
+  .question-form textarea { min-height: 7.5rem; }
+}
