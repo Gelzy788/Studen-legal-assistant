@@ -19,9 +19,13 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      LLM_BASE_URL: ${LLM_BASE_URL}
-      LLM_MODEL: ${LLM_MODEL}
+      # Обязателен только LLM_API_KEY. Значения после «:-» совпадают с application.yml:
+      # без них пустая строка из .env перебила бы значение по умолчанию.
       LLM_API_KEY: ${LLM_API_KEY}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.giga.chat/v1}
+      LLM_MODEL: ${LLM_MODEL:-GigaChat-2}
+      LLM_AUTH_URL: ${LLM_AUTH_URL:-https://ngw.devices.sberbank.ru:9443/api/v2/oauth}
+      LLM_SCOPE: ${LLM_SCOPE:-GIGACHAT_API_PERS}
       CARDS_DIR: /app/knowledge/cards
     volumes:
       - ./knowledge/cards:/app/knowledge/cards:ro

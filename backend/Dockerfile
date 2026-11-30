@@ -10,5 +10,11 @@ RUN mvn -q package -DskipTests
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
+# Корневой сертификат Минцифры: без него Java не доверяет серверам GigaChat (PKIX path building failed).
+# Добавляем его в хранилище доверенных сертификатов JRE; проверку SSL в коде не отключаем.
+COPY certs/russian_trusted_root_ca_pem.crt /tmp/russian_trusted_root_ca_pem.crt
+RUN keytool -importcert -cacerts -storepass changeit -noprompt \
+        -alias russian_trusted_root -file /tmp/russian_trusted_root_ca_pem.crt \
+    && rm /tmp/russian_trusted_root_ca_pem.crt
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
