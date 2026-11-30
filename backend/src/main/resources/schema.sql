@@ -28,3 +28,29 @@ CREATE TABLE IF NOT EXISTS question_history (
 
 CREATE INDEX IF NOT EXISTS idx_question_history_client_created
     ON question_history (client_id, created_at DESC, id DESC);
+
+-- Карточки норм из knowledge/cards/*.md. Заполняет CardLoader при старте (upsert по id).
+-- search_vector — полнотекстовый индекс: keywords с весом A (самые важные),
+-- цитата, пояснение и название документа — с весом по умолчанию (D).
+CREATE TABLE IF NOT EXISTS legal_card (
+    id          TEXT PRIMARY KEY,
+    topic       TEXT,
+    source_id   TEXT,
+    document    TEXT,
+    point       TEXT,
+    url         TEXT,
+    edition     TEXT,
+    checked_at  TEXT,
+    keywords    TEXT,
+    contacts    TEXT,
+    quote       TEXT,
+    summary     TEXT,
+    search_vector TSVECTOR GENERATED ALWAYS AS (
+        setweight(to_tsvector('russian'::regconfig, coalesce(keywords, '')), 'A')
+        || to_tsvector('russian'::regconfig,
+               coalesce(quote, '') || ' ' || coalesce(summary, '') || ' ' || coalesce(document, ''))
+    ) STORED
+);
+
+CREATE INDEX IF NOT EXISTS idx_legal_card_search
+    ON legal_card USING GIN (search_vector);
