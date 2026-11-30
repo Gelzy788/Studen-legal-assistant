@@ -59,7 +59,7 @@ function ContactCard({ contact }) {
   )
 }
 
-export function AnswerCard({ entry }) {
+export function AnswerCard({ entry, onNewQuestion }) {
   const answer = entry && typeof entry === 'object' ? entry : {}
   const status = typeof answer.status === 'string' ? answer.status : ''
   const statusLabel = STATUS_LABELS[status] || 'Ответ'
@@ -68,6 +68,7 @@ export function AnswerCard({ entry }) {
   const disclaimer = typeof answer.disclaimer === 'string' ? answer.disclaimer : ''
   const contacts = Array.isArray(answer.contacts) ? answer.contacts : []
   const sources = status === 'NOT_FOUND' || !Array.isArray(answer.sources) ? [] : answer.sources
+  const notFoundText = answerText || 'В доступных официальных документах не найдено достаточно информации для достоверного ответа.'
 
   return (
     <section className="answer-card" aria-labelledby="answer-card-title">
@@ -80,8 +81,14 @@ export function AnswerCard({ entry }) {
         </div>
       )}
 
+      {status === 'NOT_FOUND' && (
+        <section className="not-found-notice" aria-label="Нет подтверждённой информации">
+          <h3>Подтверждённой информации нет</h3>
+          <p>{notFoundText}</p>
+        </section>
+      )}
       {question && <section className="answer-question"><h3>Ваш вопрос</h3><p>{question}</p></section>}
-      {answerText && status !== 'URGENT' && <section className="answer-explanation"><h3>Ответ</h3><p>{answerText}</p></section>}
+      {answerText && status !== 'URGENT' && status !== 'NOT_FOUND' && <section className="answer-explanation"><h3>Ответ</h3><p>{answerText}</p></section>}
 
       {sources.length > 0 && (
         <section className="answer-sources" aria-label="Источники ответа">
@@ -101,6 +108,11 @@ export function AnswerCard({ entry }) {
         </section>
       )}
 
+      {status === 'NOT_FOUND' && typeof onNewQuestion === 'function' && (
+        <button className="secondary-button answer-new-question" type="button" onClick={onNewQuestion}>
+          Задать другой вопрос
+        </button>
+      )}
       {disclaimer && <p className="answer-disclaimer">{disclaimer}</p>}
     </section>
   )

@@ -1,0 +1,46 @@
+
+.history-view {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid #d7e0ed;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(23 48 79 / 6%);
+}
+
+.history-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.history-heading-row h2 { margin: 0; color: #16263c; font-size: 1.35rem; }
+.history-list { display: grid; gap: 0.85rem; margin: 0; padding: 0; list-style: none; }
+.history-item { min-width: 0; padding: 1rem; border: 1px solid #d7e0ed; border-radius: 0.75rem; background: #f8faff; }
+.history-item h3 { overflow-wrap: anywhere; margin: 0; color: #17263a; font-size: 1.05rem; line-height: 1.45; }
+.history-item time { display: block; margin: 0.5rem 0 0.75rem; color: #53647a; font-size: 0.9rem; }
+.history-status { display: inline-block; margin: 0.65rem 0 0; padding: 0.25rem 0.55rem; border-radius: 999px; font-size: 0.9rem; font-weight: 700; }
+.history-status-found { background: #e5f4eb; color: #14532d; }
+.history-status-not_found { background: #fff4db; color: #704600; }
+.history-status-urgent { background: #fde8e7; color: #8f1d18; }
+.history-empty,
+.history-error { padding: 1rem; border-radius: 0.75rem; background: #f5f8fc; line-height: 1.5; }
+.history-empty p,
+.history-error p { margin: 0 0 0.75rem; }
+.history-error { border: 1px solid #e6b4af; background: #fff5f4; color: #7a2019; }
+.history-message { margin: 0; padding: 1rem 0; color: #40536c; }
+.secondary-button,
+.text-button { min-height: 2.7rem; padding: 0.55rem 0.85rem; border: 1px solid #1557b0; border-radius: 0.6rem; background: #fff; color: #1557b0; font: inherit; font-weight: 650; cursor: pointer; }
+.history-item .secondary-button { width: 100%; }
+.secondary-button:hover:not(:disabled),
+.text-button:hover { background: #edf4ff; }
+.secondary-button:disabled { border-color: #657b99; color: #53647a; cursor: wait; }
+.secondary-button:focus-visible,
+.text-button:focus-visible { outline: 3px solid #78aaff; outline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .history-heading-row { align-items: flex-start; flex-direction: column; }
+  .history-heading-row .text-button { width: 100%; }
+}
