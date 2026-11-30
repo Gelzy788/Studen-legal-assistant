@@ -1,0 +1,19 @@
+# Откуда скачаны PDF локальных актов МАИ (knowledge/raw/mai/).
+# Сами PDF в git не хранятся (.gitignore): чтобы восстановить, скачайте по ссылке и сохраните под указанным именем.
+# Реестр нормативных документов МАИ: https://mai.ru/common/documents/norm_docs/
+# Дата скачивания: 30.11.2026
+
+MAI-01  mai-attestation.pdf            https://mai.ru/upload/iblock/b03/formi_sroki_kontrolya_28.11.2016.pdf
+MAI-02  mai-attestation-izm-1094.pdf   https://mai.ru/upload/iblock/02e/1094-ot-21.11.2017_ob-utv.Izmeneniy-i-dopolneniy-v-Polozhenie-o-promezhutochnoy-attestatsii-studentov-v-MAI_-utv.-prikazom-ot-28.11.2016-_-996.pdf
+MAI-03  mai-otchislenie.pdf            https://mai.ru/upload/iblock/c92/perevod_mai_27.07.2016.pdf
+MAI-04  mai-otchislenie-izm-1095.pdf   https://mai.ru/upload/iblock/9fe/1095-ot-21.11.2017_ob-utv.Izmeneniy-i-dopolneniy-v-Polozhenie-o-poryadke-otchisleniya_-vosstanovleniya_-perevoda.pdf
+MAI-05  mai-stipendii.pdf              https://mai.ru/upload/iblock/c5f/k330nf64d4ho1ylup59lt1t0svy69dbk/Prikaz-010709-ot-01.07.2024_ob-utverzhdenii-Polozheniya-o-stipendialnom-obespechenii-i-drugikh-formakh-materialnoi_-podderzhki.pdf
+MAI-06  mai-stipendii-razmery.pdf      https://mai.ru/upload/iblock/908/1mtdjah7djelghd1tsuvg5crp3j4s9h5/Binder1.pdf
+MAI-07  mai-253-org.pdf                https://mai.ru/upload/iblock/70b/zzn4he98wv1y0e89qgkrpdrt2w92zg7j/2026.08.31_253_ORG_Ob-utverzhdenii-Polozheniya-o-poryadke-predstavleniya-mest-v-obshchezhitiyakh-Studencheskogo-gorodka.pdf
+MAI-08  mai-254-org.pdf                https://files.mai.ru/doc/2026.08.31_254-%D0%9E%D0%A0%D0%93.pdf
+MAI-09  mai-studgorodok.pdf            https://mai.ru/upload/iblock/879/4nmbtggaarpcir30a2171d2gc2gsl3jg/2026.08.31_75_OD_Ob-utverzhdenii-Polozheniya-o-Studencheskom-gorodke-MAI.pdf
+MAI-10  mai-obshchezhitie-plata.pdf    https://mai.ru/upload/iblock/7d8/oize3ziyln8vohzeu0nikaxhl2mmmcej/2026.09.22_55_AKHD.pdf
+
+# Не скачаны (не нужны для MVP или не найдены):
+# приказ № 56/АХД от 22.09.2026 (плата для иностранных граждан): https://mai.ru/upload/iblock/2a2/9bywlqrx5d0uo0gjt8u7btuejupy5aw0/2026.09.22_56_AKHD.pdf
+# положение о комиссии по урегулированию споров: на mai.ru не найдено
