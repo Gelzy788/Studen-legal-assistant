@@ -1,0 +1,12 @@
+# Локальные акты НИУ МГСУ (knowledge/raw/mgsu/).
+# PDF лежат в knowledge/raw/mgsu-pdf/ под именами mgsu_<имя>.pdf (в git не хранятся — нужно проверить .gitignore).
+# Имя во втором столбце совпадает с именем .txt рядом: по нему scripts/check-quotes.py связывает карточки с текстом акта.
+# Ссылки на официальный сайт не найдены — нужно проверить.
+
+MGSU-01  mgsu-attestation.pdf     нужно проверить
+MGSU-02  mgsu-otchislenie.pdf     нужно проверить
+MGSU-03  mgsu-stipendii.pdf       нужно проверить
+MGSU-04  mgsu-stip-razmery.pdf    нужно проверить
+MGSU-05  mgsu-obshchezhitie.pdf   нужно проверить
+MGSU-06  mgsu-obshch-plata.pdf    нужно проверить
+MGSU-07  mgsu-obshch-pravila.pdf  нужно проверить
