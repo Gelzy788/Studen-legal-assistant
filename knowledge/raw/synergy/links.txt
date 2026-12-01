@@ -1,0 +1,10 @@
+# Локальные акты Университета «Синергия» (knowledge/raw/synergy/).
+# PDF лежат в knowledge/raw/synergy-pdf/ под теми же именами (в git не хранятся — папка в .gitignore).
+# Имя во втором столбце совпадает с именем .txt рядом: по нему scripts/check-quotes.py связывает карточки с текстом акта.
+# Ссылки на официальный сайт не искались — нужно проверить.
+
+SYNERGY-01  synergy-attestation.pdf    нужно проверить
+SYNERGY-02  synergy-otchislenie.pdf    нужно проверить
+SYNERGY-03  synergy-stipendii.pdf      нужно проверить
+SYNERGY-04  synergy-stip-razmery.pdf   нужно проверить
+SYNERGY-05  synergy-obshchezhitie.pdf  нужно проверить
