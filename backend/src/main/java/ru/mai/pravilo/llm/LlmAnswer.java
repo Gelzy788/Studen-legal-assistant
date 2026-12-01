@@ -18,24 +18,28 @@ public record LlmAnswer(
         if (modelText == null) {
             return null;
         }
+        // Иногда GigaChat вместо JSON пишет просто «NOT_FOUND» — это тот же ответ «нет в базе».
+        if (modelText.strip().equals(NOT_FOUND)) {
+            return new LlmAnswer(NOT_FOUND, List.of());
+        }
         try {
-            return objectMapper.readValue(stripCodeFence(modelText), LlmAnswer.class);
+            return objectMapper.readValue(extractJson(modelText), LlmAnswer.class);
         } catch (Exception e) {
             return null;
         }
     }
 
-    /** GigaChat иногда оборачивает JSON в ```json ... ``` — убираем обёртку. */
-    static String stripCodeFence(String text) {
-        String result = text.strip();
-        if (result.startsWith("```")) {
-            int firstLineEnd = result.indexOf('\n');
-            result = firstLineEnd < 0 ? "" : result.substring(firstLineEnd + 1);
-            if (result.endsWith("```")) {
-                result = result.substring(0, result.length() - 3);
-            }
+    /**
+     * GigaChat иногда пишет текст до или после JSON или оборачивает его в ```json ... ```.
+     * Берём кусок от первой «{» до последней «}»; скобок нет — возвращаем текст как есть.
+     */
+    static String extractJson(String text) {
+        int start = text.indexOf('{');
+        int end = text.lastIndexOf('}');
+        if (start < 0 || end < start) {
+            return text.strip();
         }
-        return result.strip();
+        return text.substring(start, end + 1);
     }
 
     public boolean isNotFound() {

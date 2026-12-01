@@ -16,6 +16,8 @@ import ru.mai.pravilo.history.HistoryService;
 import ru.mai.pravilo.history.NewHistoryEntry;
 import ru.mai.pravilo.llm.GigaChatClient;
 import ru.mai.pravilo.llm.LlmAnswer;
+import ru.mai.pravilo.llm.LlmReply;
+import ru.mai.pravilo.llm.LlmUnavailableException;
 import ru.mai.pravilo.search.CardHit;
 import ru.mai.pravilo.search.CardSearchService;
 import ru.mai.pravilo.university.University;
@@ -123,11 +125,17 @@ public class AskService {
             return saveNotFound(clientId, question, universityCode);
         }
 
-        // 4. GigaChat пересказывает найденные карточки. Ошибка/таймаут → 503 (LlmUnavailableException).
-        String modelText = gigaChatClient.complete(systemPrompt, userMessage(question, university, foundCards));
+        // 4. GigaChat пересказывает найденные карточки. Ошибка/таймаут/не JSON → 503 (LlmUnavailableException).
+        LlmReply reply = gigaChatClient.complete(systemPrompt, userMessage(question, university, foundCards));
 
         // 5. Источники — только из БД и только из найденных на шаге 3.
-        LlmAnswer answer = LlmAnswer.parse(modelText, objectMapper);
+        LlmAnswer answer = LlmAnswer.parse(reply.content(), objectMapper);
+        if (answer == null) {
+            // Сбой модели, а не «нет в базе»: честно отдаём 503, в историю не пишем.
+            log.warn("Ответ модели не разобран как JSON: finish_reason={}, текст (до 1000 симв.): {}",
+                    reply.finishReason(), firstChars(reply.content(), 1000));
+            throw new LlmUnavailableException("Ответ модели не разобран как JSON");
+        }
         List<LegalCard> usedCards = cardsChosenByModel(answer, foundCards);
         if (usedCards.isEmpty()) {
             return saveNotFound(clientId, question, universityCode);
@@ -153,14 +161,11 @@ public class AskService {
     }
 
     /**
-     * Карточки, на которые сослалась модель. Пустой список (→ NOT_FOUND), если модель:
-     * ответила не JSON, ответила NOT_FOUND или назвала хотя бы один id, которого нет среди найденных.
+     * Карточки, на которые сослалась модель. Пустой список (→ NOT_FOUND), если модель
+     * ответила NOT_FOUND или назвала хотя бы один id, которого нет среди найденных.
+     * Ответ не JSON сюда не доходит: это 503 (см. шаг 5 в ask).
      */
     private List<LegalCard> cardsChosenByModel(LlmAnswer answer, List<LegalCard> foundCards) {
-        if (answer == null) {
-            log.info("Ответ NOT_FOUND: ответ модели не разобран как JSON");
-            return List.of();
-        }
         if (answer.isNotFound()) {
             log.info("Ответ NOT_FOUND: модель сказала, что карточек недостаточно");
             return List.of();
@@ -199,6 +204,13 @@ public class AskService {
         }
         text.append("\nВопрос студента: ").append(question);
         return text.toString();
+    }
+
+    private static String firstChars(String text, int limit) {
+        if (text == null) {
+            return "null";
+        }
+        return text.length() <= limit ? text : text.substring(0, limit) + "…";
     }
 
     private static String cardOwner(LegalCard card) {

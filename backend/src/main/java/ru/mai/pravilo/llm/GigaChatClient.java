@@ -1,5 +1,6 @@
 package ru.mai.pravilo.llm;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,8 +37,8 @@ public class GigaChatClient {
         this.model = model;
     }
 
-    /** Текст choices[0].message.content. Любая ошибка или таймаут → LlmUnavailableException. */
-    public String complete(String systemPrompt, String userMessage) {
+    /** choices[0]: текст и finish_reason. Любая ошибка или таймаут → LlmUnavailableException. */
+    public LlmReply complete(String systemPrompt, String userMessage) {
         ChatRequest request = new ChatRequest(
                 model,
                 List.of(new Message("system", systemPrompt), new Message("user", userMessage)),
@@ -58,7 +59,7 @@ public class GigaChatClient {
         }
     }
 
-    private String send(ChatRequest request) {
+    private LlmReply send(ChatRequest request) {
         ChatResponse response = restClient.post()
                 .uri(baseUrl + "/chat/completions")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -72,7 +73,8 @@ public class GigaChatClient {
                 || response.choices().get(0).message() == null) {
             throw new LlmUnavailableException("GigaChat вернул пустой ответ");
         }
-        return response.choices().get(0).message().content();
+        Choice choice = response.choices().get(0);
+        return new LlmReply(choice.message().content(), choice.finishReason());
     }
 
     record ChatRequest(String model, List<Message> messages, double temperature) {
@@ -84,6 +86,6 @@ public class GigaChatClient {
     record ChatResponse(List<Choice> choices) {
     }
 
-    record Choice(Message message) {
+    record Choice(Message message, @JsonProperty("finish_reason") String finishReason) {
     }
 }
