@@ -5,7 +5,8 @@ dist/
 
 # PDF локальных актов МАИ не храним в git: ссылки в knowledge/raw/mai/links.txt
 knowledge/raw/mai/*.pdf
-# Папки с PDF актов (МАИ, НИУ МГСУ, Синергия) тоже не храним: ссылки — в links.txt папок knowledge/raw/<код>/
+# Папки с PDF актов (МАИ, НИУ МГСУ, Синергия, МГТУ им. Баумана) тоже не храним: ссылки — в links.txt папок knowledge/raw/<код>/
 knowledge/raw/mai-pdf/
 knowledge/raw/mgsu-pdf/
 knowledge/raw/synergy-pdf/
+knowledge/raw/bmstu-pdf/
