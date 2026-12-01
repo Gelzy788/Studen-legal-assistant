@@ -15,7 +15,10 @@ Java 21, Spring Boot 3, Maven · React + Vite · PostgreSQL 16 · docker compose
 - `backend/` — Spring Boot приложение (Maven).
 - `frontend/` — React + Vite (зона Дани, см. правило 6).
 - `knowledge/` — база знаний: `sources.md` (реестр источников), `cards/` (карточки норм), `eval.md` (контрольные вопросы).
-- `.github/skills/` — SKILL.md агентных ролей.
+- `.github/skills/` — SKILL.md агентных ролей и скиллов базы знаний:
+  `legal-card` (одна карточка нормы), `act-import` (акт вуза → черновики карточек + отчёт в `knowledge/imports/`).
+- `scripts/` — `coverage.sh` (покрытие базы), `check-quotes.py` (цитаты карточек ищутся в текстах `knowledge/raw/**`).
+  Запуск: `python3 scripts/check-quotes.py [карточки или папка]` (по умолчанию `knowledge/cards`); код выхода 1 — есть «НЕ НАЙДЕНО».
 - `docs/screenshots/` — скриншоты для README и защиты.
 Папок, которых ещё нет, не создавать без задачи.
 
