@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getUniversities, universityLabel } from './universityApi.js'
+import { getUniversities, universityLabel, universityLine } from './universityApi.js'
 
 const universities = [{ code: 'MAI', name: 'МАИ' }]
 
@@ -53,7 +53,12 @@ describe('подпись вуза', () => {
     expect(universityLabel('DEMO', universities)).toBe('DEMO')
   })
 
-  it.each([null, undefined, '', 42])('не даёт подписи без кода (%j)', (code) => {
-    expect(universityLabel(code, universities)).toBeNull()
+  it.each([null, undefined, '', 42])('без кода показывает «Вуз не выбран» (%j)', (code) => {
+    expect(universityLabel(code, universities)).toBe('Вуз не выбран')
+    expect(universityLine(code, universities)).toBe('Вуз не выбран')
+  })
+
+  it('строка вуза для выбранного вуза — «Вуз: МАИ»', () => {
+    expect(universityLine('MAI', universities)).toBe('Вуз: МАИ')
   })
 })

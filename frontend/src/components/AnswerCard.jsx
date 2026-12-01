@@ -1,4 +1,4 @@
-import { universityLabel } from '../api/universityApi.js'
+import { universityLabel, universityLine } from '../api/universityApi.js'
 import './AnswerCard.css'
 
 const STATUS_LABELS = {
@@ -28,7 +28,7 @@ export function SourceCard({ source, universities = [] }) {
   const revision = typeof source.revision === 'string' ? source.revision : ''
   const checkedAt = typeof source.checkedAt === 'string' ? source.checkedAt : ''
   // Чей документ: название вуза или «Федеральная норма». В старых записях кода нет — метку не показываем.
-  const owner = universityLabel(source.university, universities)
+  const owner = source.university ? universityLabel(source.university, universities) : null
 
   return (
     <article className="source-card">
@@ -72,7 +72,7 @@ export function AnswerCard({ entry, onNewQuestion, universities = [] }) {
   const disclaimer = typeof answer.disclaimer === 'string' ? answer.disclaimer : ''
   const contacts = Array.isArray(answer.contacts) ? answer.contacts : []
   const sources = status === 'NOT_FOUND' || !Array.isArray(answer.sources) ? [] : answer.sources
-  const universityName = universityLabel(answer.university, universities)
+  const universityText = universityLine(answer.university, universities)
   const notFoundText = answerText || 'В доступных официальных документах не найдено достаточно информации для достоверного ответа.'
 
   return (
@@ -96,7 +96,7 @@ export function AnswerCard({ entry, onNewQuestion, universities = [] }) {
         <section className="answer-question">
           <h3>Ваш вопрос</h3>
           <p>{question}</p>
-          {universityName && <p className="answer-university">Вуз: {universityName}</p>}
+          <p className="answer-university">{universityText}</p>
         </section>
       )}
       {answerText && status !== 'URGENT' && status !== 'NOT_FOUND' && <section className="answer-explanation"><h3>Ответ</h3><p>{answerText}</p></section>}

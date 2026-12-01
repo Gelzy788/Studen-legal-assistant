@@ -86,13 +86,14 @@ describe('экран истории', () => {
     expect(document.querySelector(`time[datetime="${secondSummary.createdAt}"]`)).toBeInTheDocument()
   })
 
-  it('показывает вуз у записи, а старую запись без вуза — без метки', async () => {
+  it('показывает вуз у записи, а запись без вуза — «Вуз не выбран»', async () => {
     getHistory.mockResolvedValue(page([{ ...firstSummary, university: 'MAI' }, secondSummary]))
     render(<HistoryView universities={[{ code: 'MAI', name: 'МАИ' }]} />)
 
     expect(await screen.findByRole('heading', { name: firstSummary.question })).toBeInTheDocument()
     expect(screen.getAllByText(/^Вуз:/)).toHaveLength(1)
     expect(screen.getByText('Вуз: МАИ')).toBeInTheDocument()
+    expect(screen.getByText('Вуз не выбран')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: secondSummary.question })).toBeInTheDocument()
   })
 

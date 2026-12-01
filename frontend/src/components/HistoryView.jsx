@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { getHistory, getHistoryEntry } from '../api/historyApi.js'
 import { AnswerCard } from './AnswerCard.jsx'
-import { universityLabel } from '../api/universityApi.js'
+import { universityLine } from '../api/universityApi.js'
 import './HistoryView.css'
 
 const PAGE_SIZE = 50
@@ -173,13 +173,13 @@ export function HistoryView({ onBack, onNewQuestion, universities = [] }) {
       <>
         <ol className="history-list">
           {items.map((item) => {
-            // Записи до появления выбора вуза приходят без кода — их показываем без строки «Вуз».
-            const universityName = universityLabel(item.university, universities)
+            // Нет кода вуза — «Вуз не выбран» (так же показываются и старые записи до выбора вуза).
+            const universityText = universityLine(item.university, universities)
             return (
               <li className="history-item" key={item.id}>
                 <article>
                   <h3>{item.question}</h3>
-                  {universityName && <p className="history-university">Вуз: {universityName}</p>}
+                  <p className="history-university">{universityText}</p>
                   <p className={`history-status history-status-${item.status.toLowerCase()}`}>
                     {STATUS_LABELS[item.status]}
                   </p>

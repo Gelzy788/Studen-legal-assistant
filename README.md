@@ -23,10 +23,22 @@
 
 ### Тесты
 
-```powershell
-cd backend
-mvn test
+Backend-тесты запускаются в контейнере Maven из корня репозитория (Java и Maven на машине не нужны):
+
+```bash
+docker run --rm --network host -v /var/run/docker.sock:/var/run/docker.sock \
+  -e DOCKER_API_VERSION=1.44 -v "$PWD/backend":/workspace -v pravilo-m2:/root/.m2 \
+  -w /workspace maven:3.9-eclipse-temurin-21 mvn -B -Dapi.version=1.44 test
 ```
 
-Интеграционный тест поднимает PostgreSQL 16 в Testcontainers.
-Если Docker недоступен, тест пропускается.
+- `DOCKER_API_VERSION=1.44` и `-Dapi.version=1.44` — иначе Testcontainers обращается к Docker по старому API 1.32,
+  и новый Docker (минимум API 1.40) его отклоняет.
+- `--network host` — иначе Testcontainers не может подключиться к PostgreSQL и Ryuk.
+
+Интеграционные тесты поднимают PostgreSQL 16 в Testcontainers. Если Docker недоступен, они **пропускаются**, а сборка
+всё равно `BUILD SUCCESS`.
+
+> **Внимание:** если в выводе `Tests run: ..., Skipped: N` и N > 0 — интеграционные тесты не выполнились,
+> зелёная сборка ничего не доказывает. Ожидаемый результат: `Tests run: 19, Failures: 0, Errors: 0, Skipped: 0`.
+
+Frontend-тесты: `cd frontend && npm test` (Vitest).
