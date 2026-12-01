@@ -1,0 +1,9 @@
+# Локальные акты МГТУ им. Н.Э. Баумана (knowledge/raw/bmstu/).
+# PDF лежат в knowledge/raw/bmstu-pdf/ под теми же именами (в git не хранятся — папка в .gitignore).
+# Имя во втором столбце совпадает с именем .txt рядом: по нему scripts/check-quotes.py связывает карточки с текстом акта.
+# Ссылки на официальный сайт не искались — нужно проверить.
+
+BMSTU-01  bmstu-attestation.pdf    нужно проверить
+BMSTU-02  bmstu-otchislenie.pdf    нужно проверить
+BMSTU-03  bmstu-stipendii.pdf      нужно проверить
+BMSTU-04  bmstu-obshchezhitie.pdf  нужно проверить
