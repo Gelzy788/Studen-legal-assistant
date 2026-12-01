@@ -11,6 +11,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Запрос к GigaChat: системный промт + сообщение пользователя → текст ответа модели. */
@@ -37,13 +38,15 @@ public class GigaChatClient {
         this.model = model;
     }
 
-    /** choices[0]: текст и finish_reason. Любая ошибка или таймаут → LlmUnavailableException. */
-    public LlmReply complete(String systemPrompt, String userMessage) {
-        ChatRequest request = new ChatRequest(
-                model,
-                List.of(new Message("system", systemPrompt), new Message("user", userMessage)),
-                TEMPERATURE
-        );
+    /**
+     * Системный промт + одно или несколько сообщений пользователя (по порядку) →
+     * choices[0]: текст и finish_reason. Любая ошибка или таймаут → LlmUnavailableException.
+     */
+    public LlmReply complete(String systemPrompt, List<String> userMessages) {
+        List<Message> messages = new ArrayList<>();
+        messages.add(new Message("system", systemPrompt));
+        userMessages.forEach(text -> messages.add(new Message("user", text)));
+        ChatRequest request = new ChatRequest(model, messages, TEMPERATURE);
         try {
             try {
                 return send(request);

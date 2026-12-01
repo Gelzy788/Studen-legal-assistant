@@ -50,6 +50,8 @@ public class AskService {
     static final int MAX_QUESTION_LENGTH = 1000;
     static final String URGENT_TEXT = "В такой ситуации лучше сразу обратиться к человеку: "
             + "в деканат, студенческий офис или профком.";
+    static final String JSON_RETRY_TEXT =
+            "Верни ответ строго в формате JSON из инструкции, без текста до и после";
     static final String NOT_FOUND_TEXT = "В нашей базе нет ответа на этот вопрос. "
             + "Обратитесь в деканат, студенческий офис или профком.";
 
@@ -125,14 +127,22 @@ public class AskService {
             return saveNotFound(clientId, question, universityCode);
         }
 
-        // 4. GigaChat пересказывает найденные карточки. Ошибка/таймаут/не JSON → 503 (LlmUnavailableException).
-        LlmReply reply = gigaChatClient.complete(systemPrompt, userMessage(question, university, foundCards));
+        // 4. GigaChat пересказывает найденные карточки. Ошибка/таймаут/не JSON и после повтора → 503 (LlmUnavailableException).
+        String message = userMessage(question, university, foundCards);
+        LlmReply reply = gigaChatClient.complete(systemPrompt, List.of(message));
 
         // 5. Источники — только из БД и только из найденных на шаге 3.
         LlmAnswer answer = LlmAnswer.parse(reply.content(), objectMapper);
         if (answer == null) {
+            // Модель ответила текстом без JSON — один раз просим повторить строго в формате JSON.
+            log.warn("Повторный запрос: нет JSON. finish_reason={}, текст (до 1000 симв.): {}",
+                    reply.finishReason(), firstChars(reply.content(), 1000));
+            reply = gigaChatClient.complete(systemPrompt, List.of(message, JSON_RETRY_TEXT));
+            answer = LlmAnswer.parse(reply.content(), objectMapper);
+        }
+        if (answer == null) {
             // Сбой модели, а не «нет в базе»: честно отдаём 503, в историю не пишем.
-            log.warn("Ответ модели не разобран как JSON: finish_reason={}, текст (до 1000 симв.): {}",
+            log.warn("Ответ модели не разобран как JSON и после повтора: finish_reason={}, текст (до 1000 симв.): {}",
                     reply.finishReason(), firstChars(reply.content(), 1000));
             throw new LlmUnavailableException("Ответ модели не разобран как JSON");
         }
